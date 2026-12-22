@@ -1,0 +1,11 @@
+# DSH 本地运行产生的权限诊断资料，绝不发布到 GitHub
+.dsh-acl-reports/
+
+# 本地临时工作目录
+.work/
+.tools/
+
+# 操作系统杂项
+Thumbs.db
+Desktop.ini
+*.tmp

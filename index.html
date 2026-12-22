@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="高等数学 A1 期末复习本地题库">
+  <title>高数 A1 期末复习</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#paper" aria-label="高数 A1 期末复习首页">
+        <span class="brand-mark" aria-hidden="true">∫</span>
+        <span class="brand-copy"><strong>高数 A1</strong><small>期末复习 · 本地题库</small></span>
+      </a>
+      <nav class="main-nav" aria-label="主要视图">
+        <button class="nav-btn" type="button" data-view="paper">卷面顺序</button>
+        <button class="nav-btn" type="button" data-view="filter">知识点 / 题型</button>
+        <button class="nav-btn" type="button" data-view="book">知识点手册</button>
+        <button class="nav-btn" type="button" data-view="wrong">错题本 <span class="nav-count" id="wrongCount">0</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page-shell">
+    <div id="loadError" class="load-error" role="alert" hidden></div>
+
+    <section id="view-paper" class="view" data-view-panel="paper" aria-labelledby="paperTitle">
+      <div class="view-hero">
+        <div>
+          <p class="eyebrow">同济《高等数学》第八版 · 上册</p>
+          <h1 id="paperTitle">按卷面顺序复习</h1>
+          <p class="lede">按老师的《高等数学 A1 复习题》原题号排列。答案和过程默认收起，想好再看。</p>
+        </div>
+        <dl class="hero-stats" aria-label="题库概况">
+          <div><dt>题目</dt><dd id="statCount">—</dd></div>
+          <div><dt>卷面页数</dt><dd id="statPages">—</dd></div>
+        </dl>
+      </div>
+      <div id="paperList" class="question-list" aria-live="polite"></div>
+    </section>
+
+    <section id="view-filter" class="view" data-view-panel="filter" aria-labelledby="filterTitle" hidden>
+      <div class="view-hero compact">
+        <div>
+          <p class="eyebrow">按薄弱点找题</p>
+          <h1 id="filterTitle">知识点 / 题型</h1>
+          <p class="lede">知识点内部多选取并集，方法内部多选取并集，两者与关键词之间取交集。</p>
+        </div>
+      </div>
+      <div class="search-bar">
+        <label class="search-field">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <span class="sr-only">关键词搜索</span>
+          <input id="searchInput" type="search" autocomplete="off" spellcheck="false"
+                 placeholder="搜索知识点、解题方法、OCR 题干、答案或过程…">
+        </label>
+        <button id="resetFilters" class="ghost-btn" type="button">清空筛选</button>
+      </div>
+      <div class="filter-layout">
+        <div class="filter-panel" aria-label="筛选条件">
+          <div class="filter-picker">
+            <div class="picker-heading"><h2>知识点</h2><span id="knowledgePicked" class="picked-count">未选</span></div>
+            <div id="knowledgeFilter" class="picker-scroll"></div>
+          </div>
+          <div class="filter-picker">
+            <div class="picker-heading"><h2>题型 · 解题方法</h2><span id="methodPicked" class="picked-count">未选</span></div>
+            <div id="methodFilter" class="picker-scroll"></div>
+          </div>
+        </div>
+        <div class="results-column">
+          <div class="results-heading">
+            <p id="resultSummary" class="result-summary" aria-live="polite"></p>
+          </div>
+          <div id="filterResults" class="question-list"></div>
+          <div id="filterEmpty" class="empty-state" hidden>
+            <span class="empty-glyph" aria-hidden="true">∅</span>
+            <h3>没有符合条件的题目</h3>
+            <p>试试减少一个条件，或清空筛选重新开始。</p>
+            <button class="primary-btn" type="button" data-action="clear-filter">清空筛选</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-book" class="view" data-view-panel="book" aria-labelledby="bookTitle" hidden>
+      <div class="view-hero compact">
+        <div>
+          <p class="eyebrow">教材概念速查</p>
+          <h1 id="bookTitle">知识点手册</h1>
+          <p class="lede">按章节读定义，把“会做题”背后的“为什么”补齐。内容仅覆盖同济《高等数学》第八版上册与义务教育数学基础。</p>
+        </div>
+      </div>
+      <div class="book-toolbar">
+        <label class="search-field book-search-field">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <span class="sr-only">在知识点手册中搜索</span>
+          <input id="bookSearch" type="search" autocomplete="off" spellcheck="false"
+                 placeholder="在定义中查找，例如：映射、导数、泰勒、定积分…">
+        </label>
+        <span id="bookSummary" class="book-summary" aria-live="polite"></span>
+      </div>
+      <div id="bookList" class="book-list"></div>
+      <div id="bookEmpty" class="empty-state" hidden>
+        <span class="empty-glyph" aria-hidden="true">∅</span>
+        <h3>手册里暂时没有匹配的定义</h3>
+        <p>换一个更短的关键词试试，例如“映射”“连续”“积分”。</p>
+        <button class="primary-btn" type="button" data-action="clear-book">清空手册搜索</button>
+      </div>
+    </section>
+
+    <section id="view-wrong" class="view" data-view-panel="wrong" aria-labelledby="wrongTitle" hidden>
+      <div class="view-hero compact">
+        <div>
+          <p class="eyebrow">只存在这台电脑的浏览器里</p>
+          <h1 id="wrongTitle">错题本</h1>
+          <p class="lede">只记录题目编号，容量小、不联网。换设备或清除浏览器数据后会丢失。</p>
+        </div>
+      </div>
+      <div id="wrongList" class="question-list"></div>
+      <div id="wrongEmpty" class="empty-state" hidden>
+        <span class="empty-glyph" aria-hidden="true">☆</span>
+        <h3>错题本还是空的</h3>
+        <p>在任意题目下方点“加入错题本”，这道题就会出现在这里。</p>
+        <button class="primary-btn" type="button" data-action="go-paper">去卷面顺序看看</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>范围：《高等数学 第八版 上册》＋ 义务教育数学内容 · 无下册内容</p>
+      <p>纯本地静态站点 · 无登录 · 无数据库 · 错题只保存在 <code>localStorage</code></p>
+      <p class="fineprint">答案与过程由 AI 整理供复习参考；请以教材、课堂讲授和你的独立验算为准。</p>
+    </div>
+  </footer>
+
+  <dialog id="lightbox" class="lightbox" aria-label="题目图片放大查看">
+    <div class="lightbox-top">
+      <span id="lightboxCaption"></span>
+      <button id="lightboxClose" class="lightbox-close" type="button" aria-label="关闭放大图片">×</button>
+    </div>
+    <div class="lightbox-body"><img id="lightboxImg" alt=""></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/vendor/katex/katex.min.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
