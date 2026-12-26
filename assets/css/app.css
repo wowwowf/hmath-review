@@ -302,6 +302,24 @@ h1 { margin: 0; font: 700 clamp(30px, 4.2vw, 46px)/1.18 "Songti SC", "SimSun", G
 .definition-body strong { color: var(--navy); font-weight: 700; }
 .definition-body .katex { font-size: 1.03em; }
 .definition-body .katex-display { margin: .45em 0; overflow-x: auto; overflow-y: hidden; }
+.definition-label {
+  display: inline-block; align-self: flex-start; margin-top: 2px; padding: 0 8px;
+  border-radius: 999px; background: var(--teal-soft); color: var(--teal);
+  font-size: 11px; font-weight: 700; line-height: 1.8; letter-spacing: .05em;
+}
+.plain-body { font-size: 15.5px; line-height: 2.02; color: #263e3c; }
+.formal-definition {
+  margin-top: 2px; padding-top: 7px; border-top: 1px dashed #e8dfd0;
+  color: #606b65; font-size: 13px;
+}
+.formal-definition > summary {
+  display: inline-flex; align-items: center; gap: 5px; list-style: none; cursor: pointer;
+  color: var(--blue); font-size: 12.5px; font-weight: 600; user-select: none;
+}
+.formal-definition > summary::-webkit-details-marker { display: none; }
+.formal-definition > summary::before { content: "＋"; display: inline-block; width: 16px; text-align: center; }
+.formal-definition[open] > summary::before { content: "－"; }
+.formal-definition .formal-body { margin-top: 7px; font-size: 13.5px; line-height: 1.9; color: #4d5a56; }
 .book-empty { margin-top: 6px; }
 
 /* ---------- Lightbox / toast / footer ---------- */

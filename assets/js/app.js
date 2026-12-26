@@ -3,6 +3,7 @@
 
   const STORE_KEY = 'hmath_wrong_ids';
   const MATH_RE = /(\$\$[\s\S]*?\$\$|\$[^$\n]*?\$)/g;
+  const RICH_RE = /(\*\*[\s\S]*?\*\*|\$\$[\s\S]*?\$\$|\$[^$\n]*?\$)/g;
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
   const cnNumber = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
@@ -61,24 +62,20 @@
     container.appendChild(document.createTextNode(text));
   }
 
-  function appendPlainText(container, text) {
-    for (const part of text.split(/(\*\*[^*]+\*\*)/g)) {
+  function appendMath(container, source, allowBold = true) {
+    for (const part of source.split(allowBold ? RICH_RE : MATH_RE)) {
       if (!part) continue;
-      if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
-        container.appendChild(create('strong', '', part.slice(2, -2)));
-      } else {
-        appendText(container, part);
+      if (allowBold && part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
+        // A bold heading may itself contain inline math, e.g. **令 $x=0$**.
+        const strong = document.createElement('strong');
+        appendMath(strong, part.slice(2, -2), false);
+        container.appendChild(strong);
+        continue;
       }
-    }
-  }
-
-  function appendMath(container, source) {
-    for (const part of source.split(MATH_RE)) {
-      if (!part) continue;
       const isDisplay = part.startsWith('$$') && part.endsWith('$$') && part.length >= 4;
       const isInline = !isDisplay && part.startsWith('$') && part.endsWith('$') && part.length >= 2;
       if (!isDisplay && !isInline) {
-        appendPlainText(container, part);
+        appendText(container, part);
         continue;
       }
       const tex = isDisplay ? part.slice(2, -2) : part.slice(1, -1);
@@ -469,7 +466,7 @@
       const items = group.items.filter(item => {
         total += 1;
         if (!tokens.length) return true;
-        const hay = compactSearchText(item.label + ' ' + (item.definition || ''));
+        const hay = compactSearchText(item.label + ' ' + (item.plain_definition || '') + ' ' + (item.definition || ''));
         return tokens.every(token => hay.includes(token));
       });
       if (!items.length) return;
@@ -507,9 +504,20 @@
         head.appendChild(practice);
         card.appendChild(head);
         card.setAttribute('aria-labelledby', title.id);
-        const body = create('div', 'definition-body');
-        appendMath(body, item.definition || '这个知识点的定义尚未收录。');
-        card.appendChild(body);
+        const plainLabel = create('div', 'definition-label plain-label', '人话版');
+        card.appendChild(plainLabel);
+        const plainBody = create('div', 'definition-body plain-body');
+        appendMath(plainBody, item.plain_definition || '这个人话版定义尚未收录。');
+        card.appendChild(plainBody);
+        const formal = document.createElement('details');
+        formal.className = 'formal-definition';
+        const formalSummary = document.createElement('summary');
+        formalSummary.textContent = '严谨定义（教材式说法）';
+        formal.appendChild(formalSummary);
+        const formalBody = create('div', 'definition-body formal-body');
+        appendMath(formalBody, item.definition || '这个知识点的严谨定义尚未收录。');
+        formal.appendChild(formalBody);
+        card.appendChild(formal);
         definitionList.appendChild(card);
       }
       chapter.appendChild(definitionList);

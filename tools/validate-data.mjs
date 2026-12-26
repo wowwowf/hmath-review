@@ -24,6 +24,8 @@ for (const group of tags.knowledge_groups) {
   for (const item of group.items) {
     if (!String(item.definition || '').trim()) fail(`${item.id}: 知识点缺少 definition`);
     if ((String(item.definition || '').match(/\*\*/g) || []).length % 2) fail(`${item.id}: definition 的 ** 强调未配对`);
+    if (!String(item.plain_definition || '').trim()) fail(`${item.id}: 知识点缺少 plain_definition（人话版）`);
+    if ((String(item.plain_definition || '').match(/\*\*/g) || []).length % 2) fail(`${item.id}: plain_definition 的 ** 强调未配对`);
   }
 }
 
@@ -47,6 +49,7 @@ for (const q of questions) {
       union.add(m);
     }
     if (!String(p.content || '').trim()) fail(`${id}: 过程正文为空`);
+    if (p.content && !/\*\*[^*]+\*\*/.test(p.content)) fail(`${id}: 过程正文缺少分步小标题（**小标题**）`);
   }
   if (union.size !== new Set(q.method_tag_ids || []).size || [...union].some(m => !q.method_tag_ids.includes(m))) {
     fail(`${id}: 顶层题型必须等于各解法题型之并集`);
@@ -67,5 +70,5 @@ if (errors.length) {
   for (const e of errors) console.error(' - ' + e);
   process.exit(1);
 }
-console.log(`校验通过：${questions.length} 道题，${knowledgeIds.size} 个带定义的知识点，${methodIds.size} 个解题方法标签。`);
+console.log(`校验通过：${questions.length} 道题（均为分步讲解），${knowledgeIds.size} 个带严谨定义＋人话版的知识点，${methodIds.size} 个解题方法标签。`);
 console.log(`图片：${questions.reduce((n, q) => n + q.question_images.length + q.figure_images.length, 0)} 个文件引用均存在。`);
